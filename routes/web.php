@@ -1,6 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Kasir\CategoryController;
+use App\Http\Controllers\Kasir\ProductController;
+use App\Http\Controllers\Kasir\TransactionController;
 use Inertia\Inertia;
 
 Route::get('/', function () {
@@ -11,6 +14,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', function () {
         return Inertia::render('dashboard');
     })->name('dashboard');
+
+    // Kasir routes (Dilindungi middleware auth & verified)
+    Route::prefix('kasir')->name('kasir.')->group(function () {
+        Route::resource('categories', CategoryController::class);
+        Route::resource('products', ProductController::class);
+        Route::resource('transactions', TransactionController::class)->except(['edit', 'update']);
+    });
 });
 
 require __DIR__.'/settings.php';
