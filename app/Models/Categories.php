@@ -2,23 +2,12 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-
-class Categories extends Model
+class Categories extends Category
 {
-    protected $fillable = [
-        'name', 
-        'description', 
-        'is_active'];
-    
-    
+    protected $table = 'categories';
 
-    
-    protected $casts = [
-        'is_active' => 'boolean',
-    ];
     public function products()
     {
         return $this->hasMany(Product::class);
-    }   
+    }
 }
