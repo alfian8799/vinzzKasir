@@ -15,7 +15,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         return Inertia::render('dashboard');
     })->name('dashboard');
 
-    // Kasir routes (Dilindungi middleware auth & verified)
+    // Cukup gunakan Route::resource karena sudah otomatis membuat semua endpoint CRUD
     Route::prefix('kasir')->name('kasir.')->group(function () {
         Route::resource('categories', CategoryController::class);
         Route::resource('products', ProductController::class);
@@ -23,5 +23,5 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 });
 
-require __DIR__.'/settings.php';
-require __DIR__.'/auth.php';
+require __DIR__ . '/settings.php';
+require __DIR__ . '/auth.php';

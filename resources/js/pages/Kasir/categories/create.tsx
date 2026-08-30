@@ -1,72 +1,138 @@
-﻿import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem } from '@/types';
+﻿import { useForm } from '@inertiajs/react';
+import AppLayout from '@/layouts/app-layout';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import { FormEventHandler } from 'react';
-import { Head, useForm } from '@inertiajs/react';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Dashboard', href: '/dashboard' },
-    { title: 'Kategori', href: '/kasir/categories' },
-    { title: 'Tambah', href: '/kasir/categories/create' },
-];
+interface Category {
+    id: number;
+    name: string;
+}
 
-export default function Create() {
-    const { data, setData, post, processing, errors, reset } = useForm({
+interface Props {
+    categories: Category[];
+}
+
+export default function ProductCreate({ categories }: Props) {
+    const { data, setData, post, processing, errors } = useForm({
+        category_id: '',
         name: '',
-        description: '',
-        is_active: true as boolean,
+        deskripsi: '',
+        price: '',
+        stock: '',
+        satuan: 'pcs',
     });
 
-    const handleSubmit: FormEventHandler = (e) => {
+    const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        post(route('kasir.categories.store'), {
-            onSuccess: () => reset(),
-        });
+        post('/kasir/products');
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Add Category" />
-            <div className="p-6">
-                <div className="max-w-xl">
-                    <h1 className="text-2xl font-bold text-gray-900 mb-6">
-                        Add Category
-                    </h1>
+        <AppLayout>
+            <div className="mb-6">
+                <Breadcrumb>
+                    <BreadcrumbList>
+                        <BreadcrumbItem><BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink></BreadcrumbItem>
+                        <BreadcrumbSeparator />
+                        <BreadcrumbItem><BreadcrumbLink href="/kasir/products">Produk</BreadcrumbLink></BreadcrumbItem>
+                        <BreadcrumbSeparator />
+                        <BreadcrumbItem><BreadcrumbPage>Tambah</BreadcrumbPage></BreadcrumbItem>
+                    </BreadcrumbList>
+                </Breadcrumb>
+            </div>
 
-                    <form onSubmit={handleSubmit} className="space-y-5">
-                        {/* Name */}
-                        <div>
-                            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
-                                Category Name
-                            </label>
-                            <input id="name" type="text" value={data.name} autoFocus onChange={(e) => setData('name', e.target.value)} className="block w-full border border-gray-300 rounded-md px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
-                            {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
+            <div className="bg-white p-6 rounded-md shadow-sm border max-w-2xl">
+                <h1 className="text-2xl font-bold tracking-tight mb-6">Tambah Produk</h1>
+                
+                <form onSubmit={submit} className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="category_id">Kategori</Label>
+                        <select 
+                            id="category_id" 
+                            className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm"
+                            value={data.category_id}
+                            onChange={(e) => setData('category_id', e.target.value)}
+                        >
+                            <option value="" disabled>Pilih Kategori</option>
+                            {categories.map((category) => (
+                                <option key={category.id} value={category.id}>
+                                    {category.name}
+                                </option>
+                            ))}
+                        </select>
+                        {errors.category_id && <p className="text-sm text-red-600">{errors.category_id}</p>}
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="name">Nama Produk</Label>
+                        <Input 
+                            id="name" 
+                            type="text" 
+                            placeholder="Contoh: Indomie Goreng" 
+                            value={data.name}
+                            onChange={(e) => setData('name', e.target.value)}
+                        />
+                        {errors.name && <p className="text-sm text-red-600">{errors.name}</p>}
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="deskripsi">Deskripsi</Label>
+                        <textarea
+                            id="deskripsi"
+                            placeholder="Opsional"
+                            className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                            value={data.deskripsi}
+                            onChange={(e) => setData('deskripsi', e.target.value)}
+                        />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="price">Harga (Rp)</Label>
+                            <Input 
+                                id="price" 
+                                type="number" 
+                                placeholder="3500"
+                                value={data.price}
+                                onChange={(e) => setData('price', e.target.value)}
+                            />
+                            {errors.price && <p className="text-sm text-red-600">{errors.price}</p>}
                         </div>
 
-                        {/* Description */}
-                        <div>
-                            <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
-                                Description
-                            </label>
-                            <textarea id="description" value={data.description} rows={4} placeholder="Optional" onChange={(e) => setData('description', e.target.value)} className="block w-full border border-gray-300 rounded-md px-3 py-2 text-sm text-gray-900 resize-y placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
-                            {errors.description && <p className="mt-1 text-xs text-red-500">{errors.description}</p>}
+                        <div className="space-y-2">
+                            <Label htmlFor="stock">Stok</Label>
+                            <Input 
+                                id="stock" 
+                                type="number" 
+                                placeholder="100"
+                                value={data.stock}
+                                onChange={(e) => setData('stock', e.target.value)}
+                            />
+                            {errors.stock && <p className="text-sm text-red-600">{errors.stock}</p>}
                         </div>
+                    </div>
 
-                        {/* Active */}
-                        <div className="flex items-center gap-2">
-                            <input id="is_active" type="checkbox" checked={data.is_active} onChange={(e) => setData('is_active', e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer accent-blue-600" />
-                            <label htmlFor="is_active" className="text-sm font-medium text-gray-700 cursor-pointer select-none">
-                                Active
-                            </label>
-                        </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="satuan">Satuan</Label>
+                        <select 
+                            id="satuan" 
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                            value={data.satuan}
+                            onChange={(e) => setData('satuan', e.target.value)}
+                        >
+                            <option value="pcs">pcs</option>
+                            <option value="porsi">porsi</option>
+                            <option value="pack">pack</option>
+                        </select>
+                    </div>
 
-                        {/* Submit */}
-                        <div>
-                            <button type="submit" disabled={processing} className="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:opacity-60 text-white text-sm font-medium px-5 py-2 rounded-md transition-colors cursor-pointer">
-                                {processing ? 'Saving...' : 'Save'}
-                            </button>
-                        </div>
-                    </form>
-                </div>
+                    <div className="pt-4">
+                        <Button type="submit" disabled={processing}>Simpan</Button>
+                    </div>
+                </form>
             </div>
         </AppLayout>
     );
