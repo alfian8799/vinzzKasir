@@ -43,7 +43,7 @@ export default function ProductIndex({ products }: Props) {
 
     const handleDelete = () => {
         if (productToDelete) {
-            router.delete(`/kasir/products/${productToDelete.id}`, {
+            router.delete(route('products.destroy', productToDelete.id), {
                 onSuccess: () => setDeleteModalOpen(false),
             });
         }
@@ -54,7 +54,7 @@ export default function ProductIndex({ products }: Props) {
             <div className="mb-6">
                 <Breadcrumb>
                     <BreadcrumbList>
-                        <BreadcrumbItem><BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink></BreadcrumbItem>
+                        <BreadcrumbItem><BreadcrumbLink href={route('dashboard')}>Dashboard</BreadcrumbLink></BreadcrumbItem>
                         <BreadcrumbSeparator />
                         <BreadcrumbItem><BreadcrumbPage>Produk</BreadcrumbPage></BreadcrumbItem>
                     </BreadcrumbList>
@@ -63,7 +63,7 @@ export default function ProductIndex({ products }: Props) {
 
             <div className="flex justify-between items-center mb-6">
                 <h1 className="text-2xl font-bold tracking-tight">Daftar Produk</h1>
-                <Link href="/kasir/products/create">
+                <Link href={route('products.create')}>
                     <Button>+ Tambah Produk</Button>
                 </Link>
             </div>
@@ -110,7 +110,7 @@ export default function ProductIndex({ products }: Props) {
                                         >
                                             Lihat
                                         </button>
-                                        <Link href={`/kasir/products/${product.id}/edit`} className="text-blue-600 hover:underline">Edit</Link>
+                                        <Link href={route('products.edit', product.id)} className="text-blue-600 hover:underline">Edit</Link>
                                         <button onClick={() => confirmDelete(product)} className="text-red-600 hover:underline">Hapus</button>
                                     </td>
                                 </tr>

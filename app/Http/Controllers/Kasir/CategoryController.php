@@ -15,14 +15,14 @@ class CategoryController extends Controller
     {
         $categories = Categories::orderBy('name')->get();
 
-        return Inertia::render('Kasir/categories/index', [
+        return Inertia::render('Kasir/categories/CategoryIndex', [
             'categories' => $categories,
         ]);
     }
 
     public function create(): Response
     {
-        return Inertia::render('Kasir/categories/create');
+        return Inertia::render('Kasir/categories/CategoryCreate');
     }
 
     public function store(Request $request): RedirectResponse
@@ -42,7 +42,7 @@ class CategoryController extends Controller
 
     public function edit(Categories $category): Response
     {
-        return Inertia::render('Kasir/categories/edit', [
+        return Inertia::render('Kasir/categories/CategoryEdit', [
             'category' => $category,
         ]);
     }

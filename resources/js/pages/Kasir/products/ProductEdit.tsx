@@ -1,4 +1,4 @@
-﻿import { useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,23 +11,34 @@ interface Category {
     name: string;
 }
 
+interface Product {
+    id: number;
+    category_id: number;
+    name: string;
+    deskripsi?: string;
+    price: number;
+    stock: number;
+    satuan: string;
+}
+
 interface Props {
+    product: Product;
     categories: Category[];
 }
 
-export default function ProductCreate({ categories }: Props) {
-    const { data, setData, post, processing, errors } = useForm({
-        category_id: '',
-        name: '',
-        deskripsi: '',
-        price: '',
-        stock: '',
-        satuan: 'pcs',
+export default function ProductEdit({ product, categories }: Props) {
+    const { data, setData, put, processing, errors } = useForm({
+        category_id: product.category_id || '',
+        name: product.name || '',
+        deskripsi: product.deskripsi || '',
+        price: product.price || '',
+        stock: product.stock || '',
+        satuan: product.satuan || 'pcs',
     });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        post('/kasir/products');
+        put(route('products.update', product.id));
     };
 
     return (
@@ -35,32 +46,29 @@ export default function ProductCreate({ categories }: Props) {
             <div className="mb-6">
                 <Breadcrumb>
                     <BreadcrumbList>
-                        <BreadcrumbItem><BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink></BreadcrumbItem>
+                        <BreadcrumbItem><BreadcrumbLink href={route('dashboard')}>Dashboard</BreadcrumbLink></BreadcrumbItem>
                         <BreadcrumbSeparator />
-                        <BreadcrumbItem><BreadcrumbLink href="/kasir/products">Produk</BreadcrumbLink></BreadcrumbItem>
+                        <BreadcrumbItem><BreadcrumbLink href={route('products.index')}>Produk</BreadcrumbLink></BreadcrumbItem>
                         <BreadcrumbSeparator />
-                        <BreadcrumbItem><BreadcrumbPage>Tambah</BreadcrumbPage></BreadcrumbItem>
+                        <BreadcrumbItem><BreadcrumbPage>Edit</BreadcrumbPage></BreadcrumbItem>
                     </BreadcrumbList>
                 </Breadcrumb>
             </div>
-
             <div className="bg-white p-6 rounded-md shadow-sm border max-w-2xl">
-                <h1 className="text-2xl font-bold tracking-tight mb-6">Tambah Produk</h1>
-                
+                <h1 className="text-2xl font-bold tracking-tight mb-6">Edit Produk</h1>
+                                
                 <form onSubmit={submit} className="space-y-4">
                     <div className="space-y-2">
                         <Label htmlFor="category_id">Kategori</Label>
                         <select 
                             id="category_id" 
-                            className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm"
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                             value={data.category_id}
                             onChange={(e) => setData('category_id', e.target.value)}
                         >
                             <option value="" disabled>Pilih Kategori</option>
-                            {categories.map((category) => (
-                                <option key={category.id} value={category.id}>
-                                    {category.name}
-                                </option>
+                            {categories.map((cat) => (
+                                <option key={cat.id} value={cat.id}>{cat.name}</option>
                             ))}
                         </select>
                         {errors.category_id && <p className="text-sm text-red-600">{errors.category_id}</p>}
@@ -71,7 +79,6 @@ export default function ProductCreate({ categories }: Props) {
                         <Input 
                             id="name" 
                             type="text" 
-                            placeholder="Contoh: Indomie Goreng" 
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
                         />
@@ -82,7 +89,6 @@ export default function ProductCreate({ categories }: Props) {
                         <Label htmlFor="deskripsi">Deskripsi</Label>
                         <textarea
                             id="deskripsi"
-                            placeholder="Opsional"
                             className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                             value={data.deskripsi}
                             onChange={(e) => setData('deskripsi', e.target.value)}
@@ -95,19 +101,16 @@ export default function ProductCreate({ categories }: Props) {
                             <Input 
                                 id="price" 
                                 type="number" 
-                                placeholder="3500"
                                 value={data.price}
                                 onChange={(e) => setData('price', e.target.value)}
                             />
                             {errors.price && <p className="text-sm text-red-600">{errors.price}</p>}
                         </div>
-
                         <div className="space-y-2">
                             <Label htmlFor="stock">Stok</Label>
                             <Input 
                                 id="stock" 
                                 type="number" 
-                                placeholder="100"
                                 value={data.stock}
                                 onChange={(e) => setData('stock', e.target.value)}
                             />
@@ -129,8 +132,9 @@ export default function ProductCreate({ categories }: Props) {
                         </select>
                     </div>
 
-                    <div className="pt-4">
-                        <Button type="submit" disabled={processing}>Simpan</Button>
+                    <div className="pt-4 flex space-x-2">
+                        <Button type="submit" disabled={processing}>Simpan Perubahan</Button>
+                        <Button type="button" variant="secondary" onClick={() => window.history.back()}>Batal</Button>
                     </div>
                 </form>
             </div>

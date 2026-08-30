@@ -14,7 +14,7 @@ class ProductController extends Controller
     {
         $products = Product::with('category')->latest()->get(); 
         
-        return Inertia::render('Kasir/products/index', [
+        return Inertia::render('Kasir/products/ProductIndex', [
             'products' => $products
         ]);
     }
@@ -23,7 +23,7 @@ class ProductController extends Controller
     {
         $categories = Categories::all();
 
-        return Inertia::render('Kasir/products/create', [
+        return Inertia::render('Kasir/products/ProductCreate', [
             'categories' => $categories
         ]);
     }
@@ -47,7 +47,7 @@ class ProductController extends Controller
     {
         $categories = Categories::all();
 
-        return Inertia::render('Kasir/products/edit', [
+        return Inertia::render('Kasir/products/ProductEdit', [
             'product'    => $product,
             'categories' => $categories
         ]);
