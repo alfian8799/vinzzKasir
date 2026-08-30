@@ -29,7 +29,7 @@ export default function ProductCreate({ categories }: Props) {
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        post(route('products.store'));
+        post(route('kasir.products.store'));
     };
 
     return (
@@ -39,7 +39,7 @@ export default function ProductCreate({ categories }: Props) {
                     <BreadcrumbList>
                         <BreadcrumbItem><BreadcrumbLink href={route('dashboard')}>Dashboard</BreadcrumbLink></BreadcrumbItem>
                         <BreadcrumbSeparator />
-                        <BreadcrumbItem><BreadcrumbLink href={route('products.index')}>Produk</BreadcrumbLink></BreadcrumbItem>
+                        <BreadcrumbItem><BreadcrumbLink href={route('kasir.products.index')}>Produk</BreadcrumbLink></BreadcrumbItem>
                         <BreadcrumbSeparator />
                         <BreadcrumbItem><BreadcrumbPage>Tambah</BreadcrumbPage></BreadcrumbItem>
                     </BreadcrumbList>
@@ -47,7 +47,7 @@ export default function ProductCreate({ categories }: Props) {
             </div>
             <div className="bg-white p-6 rounded-md shadow-sm border max-w-2xl">
                 <h1 className="text-2xl font-bold tracking-tight mb-6">Tambah Produk</h1>
-                                
+                    
                 <form onSubmit={submit} className="space-y-4">
                     <div className="space-y-2">
                         <Label htmlFor="category_id">Kategori</Label>

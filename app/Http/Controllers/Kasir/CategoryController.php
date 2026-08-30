@@ -11,12 +11,24 @@ use Inertia\Response;
 
 class CategoryController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $categories = Categories::orderBy('name')->get();
+        $query = Categories::query();
+
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%' . $request->search . '%')
+                  ->orWhere('description', 'like', '%' . $request->search . '%');
+        }
+
+        if ($request->filled('status')) {
+            $query->where('is_active', $request->status === 'Aktif' ? 1 : 0);
+        }
+
+        $categories = $query->orderBy('name')->paginate(10)->withQueryString();
 
         return Inertia::render('Kasir/categories/CategoryIndex', [
             'categories' => $categories,
+            'filters' => $request->only(['search', 'status']),
         ]);
     }
 
@@ -32,6 +44,8 @@ class CategoryController extends Controller
             'description' => 'nullable|string|max:500',
             'is_active'   => 'boolean',
         ]);
+
+        $validated['is_active'] = $request->has('is_active') ? true : false;
 
         Categories::create($validated);
 
@@ -54,6 +68,8 @@ class CategoryController extends Controller
             'description' => 'nullable|string|max:500',
             'is_active'   => 'boolean',
         ]);
+
+        $validated['is_active'] = $request->has('is_active') ? true : false;
 
         $category->update($validated);
 
